@@ -6,14 +6,15 @@ This project combines a MR60FDA2 60GHz radar and a thermal imaging model to pres
 
 - `mr60fda2.yaml`: ESPHome firmware for XIAO ESP32C6 + MR60FDA2 radar.
 - `radar_monitor.py`: legacy USB serial monitor for direct radar debugging.
+- `thermal_wifi_project/`: Waveshare thermal camera capture, RKNN runtime, training scripts, and radar/thermal fusion runtime.
 - `dashboard/`: browser dashboard and fusion backend.
 
 ## Data Flow
 
 ```text
-MR60FDA2 radar -> ESP32C6 -> WiFi -> MQTT -> ELF2
-Thermal model  -> HTTP/MQTT -> ELF2 dashboard
-Dashboard      -> browser UI
+MR60FDA2 radar       -> ESP32C6 -> WiFi -> MQTT -> ELF2
+Thermal camera/model -> WiFi TCP/RKNN -> MQTT -> ELF2
+Dashboard            -> browser UI
 ```
 
 ## ESPHome Configuration
@@ -86,6 +87,74 @@ falling
 fallen
 no_person
 unknown
+```
+
+The dashboard also understands the MQTT output from `thermal_wifi_project/elf_runtime/thermal_radar_fusion_live.py`:
+
+```text
+fusion/state/summary
+wechat/fall_detection/state
+```
+
+## Thermal Camera Runtime
+
+The thermal camera project is included under `thermal_wifi_project/`.
+
+Key files:
+
+```text
+thermal_wifi_project/ws_thermal_probe.py
+thermal_wifi_project/ws_thermal_capture.py
+thermal_wifi_project/elf_runtime/thermal_fall_temporal_cnn.rknn
+thermal_wifi_project/elf_runtime/classes.json
+thermal_wifi_project/elf_runtime/thermal_fall_rknn_live.py
+thermal_wifi_project/elf_runtime/thermal_radar_fusion_live.py
+```
+
+First verify that the ELF2 can receive frames from the thermal camera:
+
+```bash
+cd thermal_wifi_project
+python3 ws_thermal_probe.py --host THERMAL_CAMERA_IP --port 3333 --seconds 5
+```
+
+Run thermal-only RKNN inference:
+
+```bash
+python3 elf_runtime/thermal_fall_rknn_live.py \
+  --host THERMAL_CAMERA_IP \
+  --model elf_runtime/thermal_fall_temporal_cnn.rknn \
+  --classes elf_runtime/classes.json \
+  --fps 8 \
+  --seq-len 32
+```
+
+Run radar + thermal fusion on the ELF2 board:
+
+```bash
+python3 elf_runtime/thermal_radar_fusion_live.py \
+  --host THERMAL_CAMERA_IP \
+  --model elf_runtime/thermal_fall_temporal_cnn.rknn \
+  --classes elf_runtime/classes.json \
+  --mqtt-host 127.0.0.1 \
+  --fps 8 \
+  --seq-len 32
+```
+
+The fusion runtime subscribes to:
+
+```text
+radar/state/person
+radar/state/fall
+```
+
+and publishes:
+
+```text
+fusion/state/person
+fusion/state/fall_status
+fusion/state/summary
+wechat/fall_detection/state
 ```
 
 ## Fusion Rule

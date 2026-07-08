@@ -6,3 +6,8 @@
 __pycache__/
 *.py[cod]
 .DS_Store
+
+# Thermal capture/training outputs can become large.
+thermal_wifi_project/dataset/
+thermal_wifi_project/runs/
+thermal_wifi_project/outputs/

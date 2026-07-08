@@ -1,0 +1,17 @@
+{
+  "classes": [
+    "empty",
+    "stand",
+    "walk",
+    "sitting",
+    "sit_down",
+    "lie_down",
+    "lying",
+    "post_fall",
+    "fall"
+  ],
+  "seq_len": 32,
+  "normalize": "fixed",
+  "width": 80,
+  "height": 62
+}
