@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>跌倒检测融合展示</title>
+    <link rel="stylesheet" href="/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div>
+          <h1>跌倒检测融合展示</h1>
+          <p id="subtitle">雷达 + 热成像 + 融合判断</p>
+        </div>
+        <div class="connection">
+          <span id="mqtt-dot" class="dot"></span>
+          <span id="mqtt-text">连接中</span>
+        </div>
+      </header>
+
+      <section id="hero" class="hero unknown">
+        <div>
+          <p class="eyebrow">当前结果</p>
+          <h2 id="fusion-label">等待数据</h2>
+          <p id="fusion-reason">还没有收到传感器状态</p>
+        </div>
+        <div class="hero-meta">
+          <span id="fusion-level">UNKNOWN</span>
+          <span id="fusion-time">--</span>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="panel">
+          <div class="panel-head">
+            <h3>雷达</h3>
+            <span id="radar-seen" class="muted">未收到</span>
+          </div>
+          <div class="sensor-row">
+            <span>人体存在</span>
+            <strong id="radar-person">UNKNOWN</strong>
+          </div>
+          <div class="sensor-row">
+            <span>跌倒信号</span>
+            <strong id="radar-fall">UNKNOWN</strong>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h3>热成像</h3>
+            <span id="thermal-seen" class="muted">未收到</span>
+          </div>
+          <div class="sensor-row">
+            <span>姿态状态</span>
+            <strong id="thermal-posture">UNKNOWN</strong>
+          </div>
+          <div class="sensor-row">
+            <span>模型置信度</span>
+            <strong id="thermal-confidence">--</strong>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <h3>融合规则</h3>
+            <span class="muted">实时</span>
+          </div>
+          <div class="rule-list">
+            <div><span class="badge alarm"></span>雷达跌倒 + 热成像倒地 = 确认跌倒</div>
+            <div><span class="badge warning"></span>单侧检测跌倒 = 疑似跌倒</div>
+            <div><span class="badge ok"></span>有人且站立/坐着 = 正常</div>
+          </div>
+        </article>
+      </section>
+
+      <section class="timeline-panel">
+        <div class="panel-head">
+          <h3>事件时间线</h3>
+          <span id="event-count" class="muted">0 条</span>
+        </div>
+        <div id="events" class="events"></div>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
